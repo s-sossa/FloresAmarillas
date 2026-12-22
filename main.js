@@ -489,13 +489,27 @@ function initGardenApp() {
     return scene.clampToGround(rawX, rawY);
   }
 
+  function getViewportScale(metrics) {
+    const minDim = Math.min(metrics.width || 1, metrics.height || 1);
+    return clamp(minDim / 760, 0.58, 1.38);
+  }
+
+  function computeAmbientCount(metrics) {
+    const groundSpan = Math.max(120, metrics.groundBottomY - metrics.groundTopY);
+    const area = (metrics.width || 1) * groundSpan;
+    return clamp(Math.round(area / 22000), 12, 34);
+  }
+
   function computeAmbientFlowers() {
     const metrics = scene.getMetrics();
-    const isMobile = metrics.width < MOBILE_BREAKPOINT;
-    const targetCount = isMobile ? AMBIENT_COUNT_MOBILE : AMBIENT_COUNT_DESKTOP;
-    const cols = isMobile ? 6 : 6;
-    const rows = isMobile ? 3 : 5;
-    const minSpacingPx = isMobile ? 48 : 54;
+    const minDim = Math.min(metrics.width, metrics.height);
+    const vpScale = getViewportScale(metrics);
+    const targetCount = computeAmbientCount(metrics);
+    const isUltraNarrow = metrics.width < 340;
+    const isLowLandscape = metrics.height < 520 && metrics.width > metrics.height;
+    const cols = isUltraNarrow ? 4 : isLowLandscape ? 7 : metrics.width < MOBILE_BREAKPOINT ? 5 : 6;
+    const rows = Math.max(2, Math.ceil(targetCount / cols));
+    const minSpacingPx = clamp(minDim * 0.125, 36, 72);
     const list = [];
     let idSeed = 1;
 
@@ -503,23 +517,23 @@ function initGardenApp() {
       for (let c = 0; c < cols; c++) {
         if (list.length >= targetCount) break;
         const s = idSeed * 13.7 + r * 3.1 + c * 7.3;
-        const jx = (seededRandom(s) - 0.5) * (isMobile ? 0.08 : 0.11);
-        const jy = (seededRandom(s + 4.2) - 0.5) * (isMobile ? 0.1 : 0.12);
+        const jx = (seededRandom(s) - 0.5) * (isUltraNarrow ? 0.06 : 0.09);
+        const jy = (seededRandom(s + 4.2) - 0.5) * (isLowLandscape ? 0.08 : 0.11);
         let nx = (c + 0.5) / cols + jx;
-        let ny = (isMobile ? 0.08 : 0.05) + ((r + 0.5) / rows) * (isMobile ? 0.8 : 0.86) + jy;
+        let ny = 0.07 + ((r + 0.5) / rows) * 0.84 + jy;
 
         // Open up the center meadow slightly so user-planted flowers take center stage.
         const distCenter = Math.hypot((nx - 0.5) * 1.15, ny - 0.56);
-        if (distCenter < (isMobile ? 0.25 : 0.22)) {
+        if (distCenter < (metrics.width < MOBILE_BREAKPOINT ? 0.25 : 0.22)) {
           nx += nx < 0.5 ? -0.15 : 0.15;
         }
 
         nx = clamp(nx, 0.05, 0.95);
-        ny = clamp(ny, 0.05, 0.94);
+        ny = clamp(ny, 0.06, 0.93);
 
         let pos = fromNormalized(nx, ny, metrics);
 
-        // Enforce clean minimum separation so ambient flowers don't clump on narrow screens.
+        // Enforce clean minimum separation adapted to viewport min dimension.
         let tooClose = false;
         for (const existing of list) {
           if (Math.hypot(existing.x - pos.x, existing.y - pos.y) < minSpacingPx) {
@@ -528,7 +542,7 @@ function initGardenApp() {
           }
         }
         if (tooClose) {
-          ny = clamp(ny + (r % 2 === 0 ? 0.09 : -0.09), 0.05, 0.94);
+          ny = clamp(ny + (r % 2 === 0 ? 0.09 : -0.09), 0.06, 0.93);
           pos = fromNormalized(nx, ny, metrics);
         }
 
@@ -538,7 +552,7 @@ function initGardenApp() {
           x: pos.x,
           y: pos.y,
           species: getSpeciesList()[idSeed % getSpeciesList().length],
-          size: (isMobile ? 0.66 : 0.72) + depth * 0.18,
+          size: (0.7 + depth * 0.2) * vpScale,
           seed: idSeed * 1.618,
           isAmbient: true,
           groundY: metrics.groundBottomY,
@@ -549,6 +563,7 @@ function initGardenApp() {
 
         flower.normX = nx;
         flower.normY = ny;
+        flower.baseScaleFactor = 0.7 + depth * 0.2;
         flower.bloomProgress = 1;
         flower.glowIntensity = 0;
         list.push(flower);
@@ -564,35 +579,63 @@ function initGardenApp() {
     const w = metrics.width;
     const h = metrics.height;
     const isPortrait = h > w;
+    const isLowLandscape = !isPortrait && h <= 520;
+    const isUltraNarrow = w < 340;
     const count = plantedFlowers.length;
     if (count === 0) return;
 
     const heartShape = buildHeartPoints(count);
 
-    // Reserve clean top margin for counter/controls and bottom margin for breathing room.
-    const topSafe = isPortrait ? Math.max(114, h * 0.16) : Math.max(92, h * 0.13);
-    const bottomSafe = isPortrait ? Math.max(122, h * 0.16) : Math.max(92, h * 0.13);
-    const sideSafe = isPortrait ? Math.max(36, w * 0.10) : Math.max(96, w * 0.14);
+    // Controls sit at the top-right on desktop/tablet/low-landscape (>=768w or <=520h)
+    // and at the bottom center on narrow portrait phones.
+    const controlsAtBottom = w < 768 && h > 520;
+    const topSafe = isLowLandscape
+      ? Math.max(58, h * 0.14)
+      : isPortrait
+        ? Math.max(92, h * 0.14)
+        : Math.max(84, h * 0.12);
+    const bottomSafe = controlsAtBottom
+      ? Math.max(96, h * 0.14)
+      : isLowLandscape
+        ? Math.max(26, h * 0.08)
+        : Math.max(58, h * 0.09);
+    const sideSafe = isUltraNarrow
+      ? Math.max(22, w * 0.08)
+      : isPortrait
+        ? Math.max(30, w * 0.09)
+        : isLowLandscape
+          ? Math.max(64, w * 0.12)
+          : Math.max(88, w * 0.12);
 
     const availW = Math.max(120, w - sideSafe * 2);
-    const availH = Math.max(140, h - topSafe - bottomSafe);
+    const availH = Math.max(120, h - topSafe - bottomSafe);
 
     // Classic parametric heart spans ~32 wide x ~28.9 tall (ratio ~1.107).
     // Align targetX/targetY directly to flower HEAD positions (flowers.js handles
     // stem offset when heartProgress -> 1, and scene.js traces the aura through targetX/targetY).
-    const maxUnitSpan = isPortrait ? 11.5 : 15.8;
+    const maxUnitSpan = isUltraNarrow
+      ? 8.5
+      : isLowLandscape
+        ? 10.6
+        : Math.min(w, h) / 48;
     const unitSpan = Math.min(availW / 32, availH / 28.9, maxUnitSpan) * 0.88;
     const radiusX = 16 * unitSpan;
     const radiusY = (28.9 * 0.5) * unitSpan;
 
     const centerX = w * 0.5;
     const centerY = topSafe + availH * 0.5;
-    const targetScale = isPortrait
-      ? clamp(unitSpan / 11.6, 0.66, 0.88)
-      : clamp(unitSpan / 14.5, 0.82, 1.06);
+    const minDim = Math.min(w, h);
+    const vpScale = getViewportScale(metrics);
+    const targetScale = clamp(
+      Math.min(unitSpan / 13.8, vpScale * 1.15),
+      minDim < 320 ? 0.42 : 0.48,
+      1.32
+    );
 
     const mid = (count - 1) * 0.5;
     const staggerStep = reducedMotion ? HEART_STAGGER_STEP_REDUCED : HEART_STAGGER_STEP_NORMAL;
+    const edgePadX = clamp(Math.round(targetScale * 28), 18, 42);
+    const bottomPad = controlsAtBottom ? Math.max(76, bottomSafe * 0.72) : Math.max(22, bottomSafe * 0.55);
     for (let i = 0; i < count; i++) {
       const flower = plantedFlowers[i];
       const pt = heartShape[i];
@@ -600,8 +643,8 @@ function initGardenApp() {
       const headY = centerY + pt.ny * radiusY;
 
       flower.scale = targetScale;
-      flower.targetX = clamp(headX, 28, w - 28);
-      flower.targetY = clamp(headY, topSafe + 12, h - 42);
+      flower.targetX = clamp(headX, edgePadX, w - edgePadX);
+      flower.targetY = clamp(headY, topSafe + 8, h - bottomPad);
       // Symmetrical staggered wave radiating upward from the bottom tip.
       flower.heartDelay = Math.abs(i - mid) * staggerStep;
     }
@@ -611,8 +654,9 @@ function initGardenApp() {
     const metrics = scene.getMetrics();
     const w = metrics.width;
     const h = metrics.height;
+    const vpScale = getViewportScale(metrics);
+    const desiredAmbient = computeAmbientCount(metrics);
 
-    const desiredAmbient = w < MOBILE_BREAKPOINT ? AMBIENT_COUNT_MOBILE : AMBIENT_COUNT_DESKTOP;
     if (ambientFlowers.length !== desiredAmbient) {
       ambientFlowers = computeAmbientFlowers();
     } else {
@@ -625,6 +669,7 @@ function initGardenApp() {
         f.targetX = pos.x;
         f.targetY = pos.y;
         f.depth = scene.getDepthAtY(pos.y);
+        f.scale = (f.baseScaleFactor ?? (0.7 + f.depth * 0.2)) * vpScale;
         f.hitRadius = f.hitRadius || 26;
       }
     }
@@ -638,6 +683,8 @@ function initGardenApp() {
         f.y = pos.y;
         f.targetX = pos.x;
         f.targetY = pos.y;
+        const depthFactor = 0.72 + f.depth * 0.42;
+        f.scale = (f.baseScaleFactor ?? depthFactor) * vpScale;
       }
       f.depth = scene.getDepthAtY(pos.y);
     }
@@ -829,11 +876,16 @@ function initGardenApp() {
     const norm = toNormalized(clamped.x, clamped.y, metrics);
     const isFirst = plantedFlowers.length === 0;
 
+    const vpScale = getViewportScale(metrics);
+    const depth = scene.getDepthAtY(clamped.y);
+    const baseScaleFactor = 0.78 + depth * 0.36;
+
     const flower = createFlower({
       id: `user-${nextFlowerId}`,
       x: clamped.x,
       y: clamped.y,
       species: nextSpecies(),
+      size: baseScaleFactor * vpScale,
       seed: nextFlowerId * 2.71828 + Math.random() * 10,
       isAmbient: false,
       groundY: metrics.groundBottomY,
@@ -845,6 +897,7 @@ function initGardenApp() {
 
     flower.normX = norm.nx;
     flower.normY = norm.ny;
+    flower.baseScaleFactor = baseScaleFactor;
     flower.baseX = clamped.x;
     flower.baseY = clamped.y;
     flower.targetX = clamped.x;
@@ -1211,6 +1264,10 @@ function initGardenApp() {
   }
 
   window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
+  if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+    window.visualViewport.addEventListener('resize', scheduleResize);
+  }
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(() => {
       scheduleResize();

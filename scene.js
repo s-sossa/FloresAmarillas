@@ -142,6 +142,7 @@ export function createScene(canvas) {
   let width = 1280;
   let height = 720;
   let dpr = 1;
+  let viewportScale = 1;
   let horizonY = 340;
   let groundTopY = 350;
   let groundBottomY = 696;
@@ -172,10 +173,25 @@ export function createScene(canvas) {
   let heartAuraMix = 0;
 
   function computeMetrics() {
-    const isPortrait = height > width;
-    horizonY = height * (isPortrait ? 0.43 : 0.46);
-    groundTopY = horizonY + Math.max(12, height * 0.018);
-    groundBottomY = height - Math.max(22, height * 0.032);
+    const isShortLandscape = height < 520 && width > height;
+    const isTallPortrait = height / Math.max(1, width) > 1.55;
+    viewportScale = clamp(Math.min(width, height) / 760, 0.62, 1.4);
+
+    if (isShortLandscape) {
+      // Give the meadow generous room on low landscape phones (e.g. 844×390)
+      horizonY = height * 0.36;
+      groundTopY = horizonY + Math.max(8, height * 0.02);
+      groundBottomY = height - Math.max(14, height * 0.036);
+    } else if (isTallPortrait) {
+      // Balanced sky/field ratio for narrow/tall phones (e.g. 280×653, 390×844)
+      horizonY = height * 0.44;
+      groundTopY = horizonY + Math.max(10, height * 0.018);
+      groundBottomY = height - Math.max(22, height * 0.034);
+    } else {
+      horizonY = height * 0.455;
+      groundTopY = horizonY + Math.max(12, height * 0.018);
+      groundBottomY = height - Math.max(20, height * 0.03);
+    }
   }
 
   function buildPrecomputedAssets() {
@@ -195,18 +211,18 @@ export function createScene(canvas) {
       });
     }
 
-    // Soft layered sunset clouds
-    const cloudCount = width < 640 ? 5 : 7;
+    // Soft layered sunset clouds scaled smoothly to viewport
+    const cloudCount = width < 480 ? 4 : width < 900 ? 6 : 7;
     clouds = [];
     for (let i = 0; i < cloudCount; i++) {
-      const cw = (width < 640 ? 130 : 200) + hash(i * 3.1) * (width < 640 ? 100 : 180);
-      const ch = 22 + hash(i * 4.7) * 26;
+      const cw = (175 + hash(i * 3.1) * 145) * clamp(viewportScale, 0.6, 1.35);
+      const ch = (22 + hash(i * 4.7) * 24) * clamp(viewportScale, 0.58, 1.3);
       const puffs = [];
       const puffCount = 4 + Math.floor(hash(i * 2.3) * 3);
       for (let j = 0; j < puffCount; j++) {
         const pf = j / Math.max(1, puffCount - 1);
         puffs.push({
-          ox: (pf - 0.5) * cw * 0.76 + (hash(i * 11 + j) - 0.5) * 18,
+          ox: (pf - 0.5) * cw * 0.76 + (hash(i * 11 + j) - 0.5) * 16 * viewportScale,
           oy: (hash(i * 17 + j * 3) - 0.5) * ch * 0.45 - Math.sin(pf * Math.PI) * ch * 0.35,
           rx: cw * (0.18 + hash(i * 9 + j * 2) * 0.14),
           ry: ch * (0.48 + hash(i * 13 + j * 5) * 0.38),
@@ -214,9 +230,9 @@ export function createScene(canvas) {
       }
       clouds.push({
         x: (i / cloudCount) * width * 1.15 - width * 0.08,
-        y: horizonY * (0.2 + hash(i * 6.3) * 0.52),
+        y: horizonY * (0.22 + hash(i * 6.3) * 0.48),
         w: cw,
-        speed: 4.2 + hash(i * 8.1) * 5.4,
+        speed: (4.2 + hash(i * 8.1) * 5.2) * clamp(width / 1200, 0.55, 1.25),
         alpha: 0.24 + hash(i * 5.9) * 0.22,
         puffs,
       });
@@ -224,26 +240,26 @@ export function createScene(canvas) {
 
     // Lightweight precomputed organic grass tufts (3-4 curved fine blades)
     farGrass = [];
-    const farCount = width < 640 ? 48 : 88;
+    const farCount = clamp(Math.round(width / 16), 24, 108);
     for (let i = 0; i < farCount; i++) {
       farGrass.push({
         x: hash(i * 2.13 + 3) * width,
         y: horizonY + (0.04 + hash(i * 3.71 + 7) * 0.22) * (height - horizonY),
-        h: 7 + hash(i * 5.19) * 10,
-        lean: (hash(i * 7.83) - 0.5) * 9,
+        h: (7 + hash(i * 5.19) * 10) * viewportScale,
+        lean: (hash(i * 7.83) - 0.5) * 9 * viewportScale,
         phase: hash(i * 1.91) * Math.PI * 2,
         blades: 2 + Math.floor(hash(i * 6.31) * 2),
       });
     }
 
     midGrass = [];
-    const midCount = width < 640 ? 44 : 82;
+    const midCount = clamp(Math.round(width / 18), 22, 96);
     for (let i = 0; i < midCount; i++) {
       midGrass.push({
         x: hash(i * 4.27 + 19) * width,
         y: horizonY + (0.24 + hash(i * 6.11 + 11) * 0.72) * (height - horizonY),
-        h: 11 + hash(i * 2.89) * 15,
-        lean: (hash(i * 8.43) - 0.5) * 12,
+        h: (11 + hash(i * 2.89) * 15) * viewportScale,
+        lean: (hash(i * 8.43) - 0.5) * 12 * viewportScale,
         phase: hash(i * 3.31) * Math.PI * 2,
         blades: 3 + (hash(i * 9.17) > 0.6 ? 1 : 0),
       });
@@ -251,16 +267,16 @@ export function createScene(canvas) {
 
     // Very low framing grass at bottom corners / lower rim drawn over flowers
     frontEdgeGrass = [];
-    const edgeCount = width < 640 ? 28 : 50;
+    const edgeCount = clamp(Math.round(width / 26), 16, 62);
     for (let i = 0; i < edgeCount; i++) {
       const rx = hash(i * 9.13 + 41);
       // Bias slightly toward edges and very bottom border
       const sideBias = rx < 0.5 ? Math.pow(rx * 2, 1.35) * 0.5 : 1 - Math.pow((1 - rx) * 2, 1.35) * 0.5;
       frontEdgeGrass.push({
         x: sideBias * width,
-        y: height + 6 - hash(i * 5.47) * 20,
-        h: 20 + hash(i * 7.11) * 28,
-        lean: (sideBias - 0.5) * 14 + (hash(i * 3.17) - 0.5) * 12,
+        y: height + 6 - hash(i * 5.47) * 20 * viewportScale,
+        h: (18 + hash(i * 7.11) * 26) * viewportScale,
+        lean: ((sideBias - 0.5) * 14 + (hash(i * 3.17) - 0.5) * 12) * viewportScale,
         phase: hash(i * 2.71) * Math.PI * 2,
         blades: 3,
       });
@@ -272,9 +288,9 @@ export function createScene(canvas) {
       ambientPetals.push({
         x: hash(i * 3.37 + 5) * width,
         y: hash(i * 5.83 + 9) * height,
-        vx: 10 + hash(i * 2.41) * 16,
-        vy: 8 + hash(i * 4.19) * 14,
-        size: 3.4 + hash(i * 6.73) * 3.2,
+        vx: (10 + hash(i * 2.41) * 16) * clamp(viewportScale, 0.7, 1.2),
+        vy: (8 + hash(i * 4.19) * 14) * clamp(viewportScale, 0.7, 1.2),
+        size: (3.4 + hash(i * 6.73) * 3.0) * viewportScale,
         rot: hash(i * 7.91) * Math.PI * 2,
         rotSpeed: (hash(i * 8.17) - 0.5) * 1.4,
         swayPhase: hash(i * 1.53) * Math.PI * 2,
@@ -288,14 +304,14 @@ export function createScene(canvas) {
       fireflies.push({
         anchorX: hash(i * 2.63 + 13) * width,
         anchorY: horizonY * 0.72 + hash(i * 4.89 + 29) * (height - horizonY * 0.82),
-        orbitX: 18 + hash(i * 3.17) * 44,
-        orbitY: 12 + hash(i * 5.29) * 28,
+        orbitX: (16 + hash(i * 3.17) * 40) * viewportScale,
+        orbitY: (11 + hash(i * 5.29) * 26) * viewportScale,
         speedX: 0.25 + hash(i * 6.13) * 0.4,
         speedY: 0.3 + hash(i * 7.37) * 0.45,
         phase: hash(i * 8.51) * Math.PI * 2,
         blinkPhase: hash(i * 9.19) * Math.PI * 2,
         blinkSpeed: 0.9 + hash(i * 2.97) * 1.4,
-        size: 16 + hash(i * 4.41) * 18,
+        size: (16 + hash(i * 4.41) * 17) * clamp(viewportScale, 0.68, 1.35),
       });
     }
   }
@@ -338,6 +354,7 @@ export function createScene(canvas) {
       groundTopY,
       groundBottomY,
       dpr,
+      viewportScale,
     };
   }
 
@@ -491,9 +508,9 @@ export function createScene(canvas) {
     // Crescent moon rising softly as night deepens
     if (nightMix > 0.14 && moonSprite) {
       const moonAlpha = clamp((nightMix - 0.14) / 0.65, 0, 1);
-      const moonX = width * (width < 640 ? 0.78 : 0.79);
-      const moonY = horizonY * (0.34 + (1 - moonAlpha) * 0.22);
-      const mSize = moonSprite.size * (width < 640 ? 0.88 : 1.04);
+      const moonX = width * (width < 640 ? 0.76 : height < 520 ? 0.82 : 0.79);
+      const moonY = horizonY * (0.36 + (1 - moonAlpha) * 0.22);
+      const mSize = moonSprite.size * clamp(viewportScale * 0.98, 0.62, 1.32);
 
       ctx.save();
       ctx.globalAlpha = moonAlpha;
@@ -712,7 +729,9 @@ export function createScene(canvas) {
     }
 
     const pulse = reducedMotion ? 1 : 0.94 + Math.sin(elapsed * 1.15) * 0.06;
-    const auraR = span * 1.48 * pulse;
+    const minDim = Math.min(width, height);
+    const maxSafeAura = Math.max(80, minDim * 0.56);
+    const auraR = Math.min(span * 1.48 * pulse, maxSafeAura * 1.18);
 
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
@@ -913,7 +932,7 @@ export function createScene(canvas) {
     if (!active || !active.visible) return;
 
     const pulse = reducedMotion ? 1 : 1 + Math.sin(elapsed * 3.1) * 0.1;
-    const r = 18 * pulse;
+    const r = Math.max(12, 18 * clamp(viewportScale, 0.68, 1.28)) * pulse;
 
     ctx.save();
     ctx.translate(active.x, active.y);

@@ -698,7 +698,9 @@ export function createFlower(options = {}) {
     isAmbient = false,
     groundY,
     horizonY,
+    width,
     height,
+    viewportScale,
   } = options;
 
   const seed = explicitSeed !== undefined ? explicitSeed : Math.random() * 1000;
@@ -711,6 +713,16 @@ export function createFlower(options = {}) {
   const species = pickSpecies(seed, explicitSpecies);
   const variant = Math.floor(r1 * 3) % 3;
 
+  // Fluid viewport scale (280×653 -> 2560×1440+)
+  let vpScale = 1;
+  if (typeof viewportScale === 'number' && viewportScale > 0) {
+    vpScale = clamp(viewportScale, 0.58, 1.42);
+  } else if (typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0) {
+    vpScale = clamp(Math.min(width, height) / 760, 0.58, 1.42);
+  } else if (typeof height === 'number' && height > 0) {
+    vpScale = clamp(height / 820, 0.58, 1.38);
+  }
+
   // Atmospheric depth (0 = horizon, 1 = foreground)
   let depth = 0.65;
   if (typeof horizonY === 'number' && typeof groundY === 'number' && groundY > horizonY) {
@@ -720,11 +732,11 @@ export function createFlower(options = {}) {
     depth = clamp((y - approxHorizon) / (height - approxHorizon), 0, 1);
   }
 
-  // Scale gracefully with depth and species
+  // Scale gracefully with depth, species, and viewport dimensions
   const speciesScaleMod = species === 'girasol' ? 1.1 : species === 'margarita' ? 0.94 : 0.98;
   const baseDepthScale = lerp(0.56, 1.14, Math.pow(depth, 0.85));
   const ambientMod = isAmbient ? 0.72 + r2 * 0.24 : 1.0 + r2 * 0.16;
-  const computedScale = size !== undefined ? size : baseDepthScale * speciesScaleMod * ambientMod;
+  const computedScale = size !== undefined ? size : baseDepthScale * speciesScaleMod * ambientMod * vpScale;
 
   const speciesStemBase = species === 'girasol' ? 88 : species === 'margarita' ? 70 : 68;
   const stemHeight = speciesStemBase * computedScale * (0.9 + r3 * 0.22);
@@ -745,6 +757,7 @@ export function createFlower(options = {}) {
     species,
     depth,
     scale: computedScale,
+    baseScale: computedScale / vpScale,
     tilt: flowerTilt,
     swayPhase: r1 * Math.PI * 2,
     swayAmp: (isAmbient ? 0.045 : 0.062) + r2 * 0.032,
@@ -758,7 +771,7 @@ export function createFlower(options = {}) {
     seed,
     variant,
     createdAt: typeof performance !== 'undefined' ? performance.now() : Date.now(),
-    hitRadius: Math.max(26, baseHeadRadius * 1.18),
+    hitRadius: Math.max(24, baseHeadRadius * 1.18),
   };
 }
 

@@ -596,7 +596,91 @@ body:has(#letter-modal:not([hidden])) .flower-counter {
 }
 
 /* ==========================================================================
-   Pantallas medianas y escritorio (refinamiento para 1440px)
+   Ultra-compacto (280px – 359px, ej. Galaxy Fold cerrado / iPhone SE clásico)
+   ========================================================================== */
+
+@media (max-width: 359px) {
+  .flower-counter {
+    top: calc(var(--safe-top) + 0.65rem);
+    left: calc(var(--safe-left) + 0.65rem);
+    padding: 0.36rem 0.68rem;
+    font-size: 0.74rem;
+  }
+
+  .intro-overlay {
+    top: calc(var(--safe-top) + clamp(3.9rem, 12dvh, 5.8rem));
+    width: calc(100vw - var(--safe-left) - var(--safe-right) - 1rem);
+    padding-inline: 0.45rem;
+  }
+
+  .intro-date {
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+  }
+
+  .intro-title {
+    font-size: clamp(1.48rem, 8vw, 1.95rem);
+  }
+
+  .intro-hint {
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+  }
+
+  .bloom-message {
+    top: calc(var(--safe-top) + 3.4rem);
+    width: calc(100vw - var(--safe-left) - var(--safe-right) - 1rem);
+    padding-inline: 0.4rem;
+    font-size: clamp(0.86rem, 4.1vw, 0.98rem);
+  }
+
+  .controls-bar {
+    bottom: calc(var(--safe-bottom) + 0.7rem);
+    gap: 0.32rem;
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 0.75rem);
+  }
+
+  .control-btn {
+    min-height: 36px;
+    padding: 0.38rem clamp(0.5rem, 2.6vw, 0.72rem);
+    font-size: clamp(0.68rem, 3vw, 0.76rem);
+    gap: 0.28rem;
+  }
+
+  .icon-audio {
+    width: 13px;
+    height: 13px;
+  }
+
+  .share-feedback {
+    bottom: calc(var(--safe-bottom) + 3.55rem);
+    font-size: 0.74rem;
+    padding: 0.42rem 0.78rem;
+  }
+
+  .letter-card {
+    padding: 2.1rem 1.05rem 1.45rem;
+  }
+}
+
+@media (max-width: 299px) {
+  .controls-bar {
+    flex-wrap: wrap;
+    width: calc(100vw - var(--safe-left) - var(--safe-right) - 0.65rem);
+  }
+
+  .control-btn {
+    padding: 0.36rem 0.56rem;
+    font-size: 0.68rem;
+  }
+
+  .share-feedback {
+    bottom: calc(var(--safe-bottom) + 5.6rem);
+  }
+}
+
+/* ==========================================================================
+   Pantallas medianas y escritorio (refinamiento para 768px – 1440px)
    ========================================================================== */
 
 @media (min-width: 768px) {
@@ -645,6 +729,179 @@ body:has(#letter-modal:not([hidden])) .flower-counter {
   .letter-card {
     padding: 2.8rem 2.6rem 2.25rem;
     border-radius: 20px;
+  }
+}
+
+/* ==========================================================================
+   Móvil horizontal / pantallas muy bajas (ej. 844×390 landscape)
+   ========================================================================== */
+
+@media (max-height: 520px), (orientation: landscape) and (max-height: 540px) {
+  .flower-counter {
+    top: calc(var(--safe-top) + 0.65rem);
+    left: calc(var(--safe-left) + 0.85rem);
+    padding: 0.36rem 0.78rem;
+    font-size: 0.76rem;
+  }
+
+  .controls-bar {
+    top: calc(var(--safe-top) + 0.65rem);
+    right: calc(var(--safe-right) + 0.85rem);
+    bottom: auto;
+    left: auto;
+    transform: none;
+    gap: 0.38rem;
+  }
+
+  .control-btn {
+    min-height: 36px;
+    padding: 0.38rem 0.76rem;
+    font-size: 0.74rem;
+  }
+
+  .intro-overlay {
+    top: calc(var(--safe-top) + clamp(2.65rem, 10dvh, 3.6rem));
+    width: min(calc(100vw - var(--safe-left) - var(--safe-right) - 2rem), 30rem);
+  }
+
+  .intro-date {
+    margin-bottom: 0.22rem;
+    font-size: 0.62rem;
+  }
+
+  .intro-title {
+    font-size: clamp(1.38rem, 5.2dvh + 0.9rem, 2.05rem);
+  }
+
+  .intro-hint {
+    margin-top: 0.35rem;
+    font-size: clamp(0.84rem, 2.8dvh + 0.35rem, 0.98rem);
+  }
+
+  .bloom-message {
+    top: calc(var(--safe-top) + 3.15rem);
+    width: min(calc(100vw - var(--safe-left) - var(--safe-right) - 4rem), 34rem);
+    font-size: clamp(0.88rem, 3.4dvh + 0.32rem, 1.05rem);
+  }
+
+  .share-feedback {
+    top: calc(var(--safe-top) + 3.35rem);
+    right: calc(var(--safe-right) + 0.85rem);
+    bottom: auto;
+    left: auto;
+    transform: translateY(-6px);
+  }
+
+  .share-feedback.is-visible {
+    transform: translateY(0);
+  }
+
+  .letter-modal {
+    padding:
+      calc(var(--safe-top) + 0.55rem)
+      calc(var(--safe-right) + 0.8rem)
+      calc(var(--safe-bottom) + 0.55rem)
+      calc(var(--safe-left) + 0.8rem);
+  }
+
+  .letter-card {
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1.2rem);
+    width: min(100%, 34rem);
+    padding: 1.55rem 1.35rem 1.25rem;
+    border-radius: 16px;
+  }
+
+  .letter-close {
+    top: 0.45rem;
+    right: 0.45rem;
+    width: 34px;
+    height: 34px;
+    font-size: 1.35rem;
+  }
+
+  .letter-divider {
+    margin: 0.65rem auto 0.9rem;
+  }
+
+  .letter-body {
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+
+  .letter-actions {
+    margin-top: 1.15rem;
+    padding-top: 0.85rem;
+  }
+
+  .letter-action-btn {
+    min-height: 40px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* ==========================================================================
+   Pantallas grandes (≥ 1800px, ej. monitores 2560×1440 / 4K)
+   ========================================================================== */
+
+@media (min-width: 1800px) {
+  .flower-counter {
+    top: calc(var(--safe-top) + 1.9rem);
+    left: calc(var(--safe-left) + 2.2rem);
+    padding: 0.62rem 1.2rem;
+    font-size: 0.98rem;
+  }
+
+  .controls-bar {
+    top: calc(var(--safe-top) + 1.9rem);
+    right: calc(var(--safe-right) + 2.2rem);
+    gap: 0.7rem;
+  }
+
+  .control-btn {
+    min-height: 46px;
+    padding: 0.58rem 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .intro-overlay {
+    top: calc(var(--safe-top) + clamp(6.5rem, 15dvh, 11rem));
+    width: min(72vw, 48rem);
+  }
+
+  .intro-date {
+    font-size: 0.88rem;
+  }
+
+  .intro-title {
+    font-size: clamp(3.3rem, 3.2vw, 4.4rem);
+  }
+
+  .intro-hint {
+    font-size: 1.28rem;
+  }
+
+  .bloom-message {
+    top: calc(var(--safe-top) + clamp(5.8rem, 11dvh, 8.5rem));
+    width: min(64vw, 46rem);
+    font-size: 1.4rem;
+  }
+
+  .share-feedback {
+    top: calc(var(--safe-top) + 5.7rem);
+    right: calc(var(--safe-right) + 2.2rem);
+    font-size: 0.9rem;
+    padding: 0.56rem 1.1rem;
+  }
+
+  .letter-card {
+    width: min(100%, 38rem);
+    padding: 3.1rem 3rem 2.55rem;
+  }
+
+  .letter-body {
+    font-size: 1.12rem;
+    line-height: 1.76;
   }
 }
 
