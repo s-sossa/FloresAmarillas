@@ -1,0 +1,676 @@
+/* ==========================================================================
+   El jardín que crece contigo — Estilos editoriales mobile-first
+   Sin dependencias externas ni fuentes CDN; pilas tipográficas del sistema.
+   ========================================================================== */
+
+:root {
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+
+  /* Paleta cálida editorial */
+  --ink-light: #fff9eb;
+  --ink-light-soft: rgba(255, 245, 224, 0.86);
+  --ink-gold: #f5d27a;
+  --ink-paper: #3b2d22;
+  --ink-paper-soft: #5c4838;
+
+  --glass-bg: rgba(34, 24, 42, 0.28);
+  --glass-bg-hover: rgba(46, 33, 56, 0.44);
+  --glass-border: rgba(255, 232, 184, 0.28);
+  --glass-border-strong: rgba(245, 210, 122, 0.62);
+
+  --paper-top: #fcf6e9;
+  --paper-bottom: #f3e6ca;
+  --paper-border: rgba(188, 144, 62, 0.42);
+  --paper-accent: #a67624;
+
+  --focus-ring: #f7d370;
+  --shadow-text: 0 2px 14px rgba(24, 14, 30, 0.48), 0 1px 3px rgba(24, 14, 30, 0.36);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #211a33;
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   Lienzo interactivo
+   ========================================================================== */
+
+#garden-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#garden-canvas:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px rgba(247, 211, 112, 0.32),
+    inset 0 0 26px rgba(247, 211, 112, 0.10);
+}
+
+/* ==========================================================================
+   Solo lectores de pantalla
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Portada poética flotante (no bloquea clics ni toques)
+   ========================================================================== */
+
+.intro-overlay {
+  position: fixed;
+  top: calc(var(--safe-top) + clamp(5.2rem, 15dvh, 9.2rem));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - var(--safe-left) - var(--safe-right) - 1.5rem), 38rem);
+  padding-inline: 0.75rem;
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -14px);
+}
+
+.intro-date {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.7rem, 2.2vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-gold);
+  text-shadow: var(--shadow-text);
+}
+
+.intro-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 7.6vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0.015em;
+  color: var(--ink-light);
+  text-shadow: var(--shadow-text);
+  overflow-wrap: anywhere;
+}
+
+.intro-hint {
+  margin: 0.95rem 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.96rem, 3.1vw, 1.12rem);
+  letter-spacing: 0.03em;
+  color: var(--ink-light-soft);
+  text-shadow: var(--shadow-text);
+  animation: gentleBreath 3.4s ease-in-out infinite;
+}
+
+@keyframes gentleBreath {
+  0%, 100% { opacity: 0.76; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Contador discreto
+   ========================================================================== */
+
+.flower-counter {
+  position: fixed;
+  top: calc(var(--safe-top) + 0.9rem);
+  left: calc(var(--safe-left) + 0.9rem);
+  z-index: 20;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.22rem;
+  padding: 0.44rem 0.86rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 20px rgba(18, 10, 26, 0.22);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.45s ease;
+}
+
+#counter-value {
+  color: var(--ink-gold);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Mensaje poético flotante al plantar o tocar flores
+   ========================================================================== */
+
+.bloom-message {
+  position: fixed;
+  top: calc(var(--safe-top) + 4.4rem);
+  left: 50%;
+  transform: translate(-50%, 6px);
+  width: min(calc(100vw - var(--safe-left) - var(--safe-right) - 1.5rem), 32rem);
+  padding-inline: 0.75rem;
+  z-index: 15;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.98rem, 3.2vw, 1.24rem);
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  color: var(--ink-light);
+  text-shadow: 0 2px 16px rgba(18, 10, 28, 0.72), 0 1px 4px rgba(18, 10, 28, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-wrap: anywhere;
+}
+
+.bloom-message.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Barra de controles (mobile: inferior centrada; desktop: superior derecha)
+   ========================================================================== */
+
+.controls-bar {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 0.95rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 1.5rem);
+  transition: opacity 0.45s ease;
+}
+
+body:has(#letter-modal:not([hidden])) .controls-bar,
+body:has(#letter-modal:not([hidden])) .flower-counter {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(18, 10, 26, 0.22);
+  transition: background-color 0.22s ease,
+              border-color 0.22s ease,
+              color 0.22s ease,
+              transform 0.16s ease,
+              box-shadow 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.control-btn:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-strong);
+}
+
+.control-btn:active {
+  transform: scale(0.96);
+}
+
+.control-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-color: var(--focus-ring);
+}
+
+/* Estado accesible del botón de sonido */
+.icon-audio {
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.control-btn--audio[aria-pressed="true"] {
+  color: rgba(255, 245, 224, 0.78);
+  border-style: dashed;
+  border-color: rgba(255, 232, 184, 0.32);
+}
+
+.control-btn--audio[aria-pressed="true"] .speaker-wave {
+  opacity: 0.14;
+}
+
+.control-btn--audio[aria-pressed="true"] .speaker-slash {
+  opacity: 1;
+}
+
+.control-btn--audio[aria-pressed="false"] {
+  color: var(--ink-light);
+  border-style: solid;
+  border-color: var(--glass-border-strong);
+  background: rgba(94, 67, 28, 0.42);
+  box-shadow: 0 6px 20px rgba(18, 10, 26, 0.24),
+              0 0 0 1px rgba(245, 210, 122, 0.18) inset;
+}
+
+.control-btn--audio[aria-pressed="false"] .icon-audio {
+  color: var(--ink-gold);
+}
+
+.control-btn--audio[aria-pressed="false"] .speaker-wave {
+  opacity: 1;
+}
+
+.control-btn--audio[aria-pressed="false"] .speaker-slash {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Feedback discreto al compartir
+   ========================================================================== */
+
+.share-feedback {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 4.1rem);
+  left: 50%;
+  transform: translate(-50%, 6px);
+  z-index: 70;
+  max-width: min(88vw, 24rem);
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 210, 122, 0.42);
+  background: rgba(26, 18, 36, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(10, 6, 18, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.share-feedback.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Modal de carta final
+   ========================================================================== */
+
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(var(--safe-top) + 1rem)
+    calc(var(--safe-right) + 1rem)
+    calc(var(--safe-bottom) + 1rem)
+    calc(var(--safe-left) + 1rem);
+  animation: letterBackdropIn 0.55s ease both;
+}
+
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(28, 22, 48, 0.46), rgba(10, 8, 20, 0.74));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.letter-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 33rem);
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 118, 36, 0.28) transparent;
+  padding: 2.35rem 1.55rem 1.9rem;
+  border-radius: 18px;
+  border: 1px solid var(--paper-border);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(255, 252, 240, 0.9), transparent 55%),
+    linear-gradient(175deg, var(--paper-top) 0%, var(--paper-bottom) 100%);
+  color: var(--ink-paper);
+  box-shadow:
+    0 24px 64px rgba(8, 6, 18, 0.52),
+    0 4px 16px rgba(18, 12, 24, 0.25),
+    0 0 0 1px rgba(255, 250, 232, 0.7) inset;
+  animation: letterCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.letter-card::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(188, 144, 62, 0.2);
+  pointer-events: none;
+}
+
+.letter-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-paper-soft);
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.letter-close:hover {
+  background: rgba(166, 118, 36, 0.12);
+  color: var(--ink-paper);
+  border-color: rgba(166, 118, 36, 0.25);
+}
+
+.letter-close:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 1px;
+}
+
+.letter-date {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-accent);
+  text-align: center;
+}
+
+.letter-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 5.4vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--ink-paper);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.letter-divider {
+  width: 3.6rem;
+  height: 1px;
+  margin: 1rem auto 1.35rem;
+  background: linear-gradient(90deg, transparent, rgba(166, 118, 36, 0.65), transparent);
+}
+
+.letter-body {
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 3vw, 1.04rem);
+  line-height: 1.72;
+  color: var(--ink-paper);
+}
+
+.letter-body p {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-closing {
+  margin: 1.45rem 0 0.2rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-paper-soft);
+}
+
+.letter-signature {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 500;
+  color: var(--ink-paper);
+  overflow-wrap: anywhere;
+}
+
+.letter-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.65rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(166, 118, 36, 0.18);
+}
+
+.letter-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(166, 118, 36, 0.55);
+  background: linear-gradient(180deg, #b8842a 0%, #996a1c 100%);
+  color: #fffaf0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(108, 72, 18, 0.24);
+  transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.letter-action-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px rgba(108, 72, 18, 0.3);
+}
+
+.letter-action-btn:active {
+  transform: scale(0.97);
+}
+
+.letter-action-btn:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 3px;
+}
+
+/* Scrollbar sutil en la carta */
+.letter-card::-webkit-scrollbar {
+  width: 5px;
+}
+
+.letter-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.letter-card::-webkit-scrollbar-thumb {
+  background: rgba(166, 118, 36, 0.28);
+  border-radius: 999px;
+}
+
+@keyframes letterBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes letterCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Pantallas medianas y escritorio (refinamiento para 1440px)
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  .flower-counter {
+    top: calc(var(--safe-top) + 1.4rem);
+    left: calc(var(--safe-left) + 1.6rem);
+    padding: 0.5rem 1rem;
+    font-size: 0.88rem;
+  }
+
+  .controls-bar {
+    top: calc(var(--safe-top) + 1.4rem);
+    right: calc(var(--safe-right) + 1.6rem);
+    bottom: auto;
+    left: auto;
+    transform: none;
+    gap: 0.55rem;
+  }
+
+  .control-btn {
+    padding: 0.5rem 1.05rem;
+    font-size: 0.83rem;
+  }
+
+  .intro-overlay {
+    top: calc(var(--safe-top) + clamp(5.5rem, 15dvh, 9rem));
+  }
+
+  .bloom-message {
+    top: calc(var(--safe-top) + clamp(4.8rem, 11dvh, 7rem));
+    width: min(72vw, 38rem);
+  }
+
+  .share-feedback {
+    top: calc(var(--safe-top) + 4.7rem);
+    right: calc(var(--safe-right) + 1.6rem);
+    bottom: auto;
+    left: auto;
+    transform: translateY(-6px);
+  }
+
+  .share-feedback.is-visible {
+    transform: translateY(0);
+  }
+
+  .letter-card {
+    padding: 2.8rem 2.6rem 2.25rem;
+    border-radius: 20px;
+  }
+}
+
+/* ==========================================================================
+   Preferencia de movimiento reducido
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-hint {
+    animation: none;
+    opacity: 0.92;
+  }
+
+  .intro-overlay,
+  .bloom-message,
+  .flower-counter,
+  .controls-bar,
+  .share-feedback,
+  .control-btn,
+  .letter-close,
+  .letter-action-btn {
+    transition-duration: 0.08s;
+  }
+
+  .letter-modal,
+  .letter-card {
+    animation: none;
+  }
+}
